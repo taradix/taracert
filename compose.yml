@@ -12,7 +12,6 @@ services:
       - COMPOSE_PROJECT_NAME=${COMPOSE_PROJECT_NAME}
       - SERVER_HOSTNAME=${SERVER_HOSTNAME}
       - RELOAD_SERVICES=${RELOAD_SERVICES:-}
-      - GENERATE_DHPARAMS=${GENERATE_DHPARAMS:-0}
     command: >
       sh -c "trap exit TERM; while :; do
         certbot renew --webroot --webroot-path=/var/www/html --deploy-hook /deploy-hook.sh;

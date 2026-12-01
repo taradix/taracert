@@ -34,7 +34,6 @@ Set the project's ``.env``:
 
    SERVER_HOSTNAME=chat.taram.ca
    RELOAD_SERVICES=nginx
-   # GENERATE_DHPARAMS=1   # only projects that consume /etc/letsencrypt/dhparams.pem
 
 ``COMPOSE_PROJECT_NAME`` is set automatically by docker compose (defaults to the
 project directory name); it's used by ``docker-reload.py`` to find sibling
@@ -63,19 +62,14 @@ Environment contract
      - no
      - ``""``
      - Space-separated compose service names to send SIGHUP after renewal. Empty = no reload
-   * - ``GENERATE_DHPARAMS``
-     - no
-     - ``0``
-     - When ``1``, generates ``/etc/letsencrypt/dhparams.pem`` (2048-bit) on first renewal. Only needed by services that reference it (e.g. postfix, dovecot)
 
 What the deploy hook does
 -------------------------
 
 On every successful renewal, ``deploy-hook.sh``:
 
-1. (Optional) Generates ``dhparams.pem`` if ``GENERATE_DHPARAMS=1`` and the file is missing.
-2. Copies ``live/${SERVER_HOSTNAME}/privkey.pem`` and ``fullchain.pem`` into ``live/privkey.pem`` and ``live/fullchain.pem`` so consumers can reference hostname-agnostic paths.
-3. SIGHUPs each service in ``RELOAD_SERVICES`` via the docker socket.
+1. Copies ``live/${SERVER_HOSTNAME}/privkey.pem`` and ``fullchain.pem`` into ``live/privkey.pem`` and ``live/fullchain.pem`` so consumers can reference hostname-agnostic paths.
+2. SIGHUPs each service in ``RELOAD_SERVICES`` via the docker socket.
 
 docker-reload.py
 ----------------

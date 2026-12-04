@@ -39,6 +39,37 @@ Set the project's ``.env``:
 project directory name); it's used by ``docker-reload.py`` to find sibling
 containers.
 
+Renewal
+-------
+
+Certbot renews with ``--standalone``: Let's Encrypt fetches the challenge
+from certbot itself, on port 80 of the ``<COMPOSE_PROJECT_NAME>-certbot``
+alias. How it reaches certbot depends on the project.
+
+With nginx, which owns port 80, forward the challenge in its port 80
+server:
+
+.. code-block:: nginx
+
+   location ^~ /.well-known/acme-challenge/ {
+       resolver 127.0.0.11 valid=10s;
+       set $upstream http://taramid-certbot;
+       proxy_pass $upstream;
+   }
+
+Without a web server, publish certbot's port 80 in the production compose
+file (``compose.yml`` can't override an included service):
+
+.. code-block:: yaml
+
+   services:
+     certbot:
+       ports:
+         - '80:80'
+
+Certbot only listens during a renewal, so the challenge path answers 502
+the rest of the time.
+
 Environment contract
 --------------------
 

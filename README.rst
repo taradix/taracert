@@ -66,6 +66,10 @@ Environment contract
      - no
      - ``0``
      - When ``1``, generates a self-signed certificate for ``SERVER_HOSTNAME`` (and the IPs of ``IPV4_NETWORK``) instead of renewing with Let's Encrypt, for development and tests. It does the same as ``compose.dev.yml``, without a second compose file
+   * - ``CERT_AUTHENTICATOR``
+     - no
+     - ``webroot``
+     - How Let's Encrypt checks the domain on renewal: ``webroot``, through the project's web server on port 80 serving the ``certbot-www`` volume, or ``standalone``, through certbot itself on port 80, for projects without a web server. With ``standalone``, the project must publish the certbot service's port 80
 
 What the deploy hook does
 -------------------------

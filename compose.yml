@@ -8,21 +8,23 @@ services:
       - ./docker-reload.py:/docker-reload.py:ro
       - ./generate-cert.sh:/generate-cert.sh:ro
       - certbot-certs:/etc/letsencrypt
-      - certbot-www:/var/www/html
     environment:
       - COMPOSE_PROJECT_NAME=${COMPOSE_PROJECT_NAME}
       - SERVER_HOSTNAME=${SERVER_HOSTNAME}
       - RELOAD_SERVICES=${RELOAD_SERVICES:-}
       - SELF_SIGNED=${CERT_SELF_SIGNED:-0}
-      - AUTHENTICATOR=${CERT_AUTHENTICATOR:-webroot}
       - SAN_IPS=${IPV4_NETWORK:-172.22.1}.0/24
+    networks:
+      default:
+        aliases:
+          - ${COMPOSE_PROJECT_NAME}-certbot
     # With CERT_SELF_SIGNED=1, as in development and tests, a self-signed
     # certificate instead of Let's Encrypt.
     command: >
       sh -c "trap exit TERM; case $${SELF_SIGNED} in 1)
         /generate-cert.sh; /deploy-hook.sh; echo Ready; sleep infinity;;
       esac; while :; do
-        certbot renew --authenticator $${AUTHENTICATOR} --webroot-path=/var/www/html --deploy-hook /deploy-hook.sh;
+        certbot renew --standalone --deploy-hook /deploy-hook.sh;
         sleep 12h;
       done"
     entrypoint: ""
@@ -38,4 +40,3 @@ services:
 
 volumes:
   certbot-certs:
-  certbot-www:

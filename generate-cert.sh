@@ -54,34 +54,17 @@ EOF
 openssl ecparam -name prime256v1 -genkey -noout -out "${ARCHIVE_DIR}/privkey1.pem"
 
 SERIAL_HEX="0x$(openssl rand -hex 16)"
-if [ -n "${CA_CERT_PATH:-}" ] && [ -n "${CA_KEY_PATH:-}" ]; then
-  label="CA-signed"
-  openssl req -new \
-    -key "${ARCHIVE_DIR}/privkey1.pem" \
-    -config "${ARCHIVE_DIR}/san.cnf" \
-  | openssl x509 -req \
-    -CA "${CA_CERT_PATH}" \
-    -CAkey "${CA_KEY_PATH}" \
-    -set_serial "${SERIAL_HEX}" \
-    -out "${ARCHIVE_DIR}/cert1.pem" \
-    -days 365 \
-    -sha256 \
-    -extfile "${ARCHIVE_DIR}/san.cnf" \
-    -extensions req_ext
-else
-  label="self-signed"
-  openssl req -new \
-    -key "${ARCHIVE_DIR}/privkey1.pem" \
-    -config "${ARCHIVE_DIR}/san.cnf" \
-  | openssl x509 -req \
-    -signkey "${ARCHIVE_DIR}/privkey1.pem" \
-    -set_serial "${SERIAL_HEX}" \
-    -out "${ARCHIVE_DIR}/cert1.pem" \
-    -days 365 \
-    -sha256 \
-    -extfile "${ARCHIVE_DIR}/san.cnf" \
-    -extensions req_ext
-fi
+openssl req -new \
+  -key "${ARCHIVE_DIR}/privkey1.pem" \
+  -config "${ARCHIVE_DIR}/san.cnf" \
+| openssl x509 -req \
+  -signkey "${ARCHIVE_DIR}/privkey1.pem" \
+  -set_serial "${SERIAL_HEX}" \
+  -out "${ARCHIVE_DIR}/cert1.pem" \
+  -days 365 \
+  -sha256 \
+  -extfile "${ARCHIVE_DIR}/san.cnf" \
+  -extensions req_ext
 
 cp "${ARCHIVE_DIR}/cert1.pem" "${ARCHIVE_DIR}/chain1.pem"
 cat "${ARCHIVE_DIR}/cert1.pem" "${ARCHIVE_DIR}/chain1.pem" > "${ARCHIVE_DIR}/fullchain1.pem"
@@ -101,4 +84,4 @@ chain = ${LIVE_DIR}/chain.pem
 fullchain = ${LIVE_DIR}/fullchain.pem
 EOF
 
-echo "Generated ${label} certificate for ${SERVER_HOSTNAME}!"
+echo "Generated self-signed certificate for ${SERVER_HOSTNAME}!"

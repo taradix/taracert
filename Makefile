@@ -25,4 +25,4 @@ clean:
 	@echo "==> Cleaning ignored files..."
 	@git clean -Xfd
 
-.DEFAULT_GOAL := test
+.DEFAULT_GOAL := check

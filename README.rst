@@ -96,7 +96,7 @@ Environment contract
    * - ``CERT_SELF_SIGNED``
      - no
      - ``0``
-     - When ``1``, generates a self-signed certificate for ``SERVER_HOSTNAME`` (and the IPs of ``IPV4_NETWORK``) instead of renewing with Let's Encrypt, for development and tests. It does the same as ``compose.dev.yml``, without a second compose file
+     - When ``1``, generates a self-signed certificate for ``SERVER_HOSTNAME`` (and the IPs of ``IPV4_NETWORK``) instead of renewing with Let's Encrypt, for development and tests
 
 What the deploy hook does
 -------------------------
@@ -118,12 +118,10 @@ is wired up in the shared ``compose.yml``.
 Self-signed bootstrap
 ---------------------
 
-``generate-cert.sh`` creates a self-signed cert layout under ``/etc/letsencrypt/``
-that mimics Let's Encrypt's directory structure. Useful for dev
-(``compose.dev.yml``) where the real ACME flow can't run. Requires
-``SERVER_HOSTNAME`` and optionally ``SAN_IPS`` (defaults to 172.22.1.0/24).
-
-Not wired into the default runtime — mount it only from dev overrides.
+With ``CERT_SELF_SIGNED=1``, ``generate-cert.sh`` creates a self-signed cert
+layout under ``/etc/letsencrypt/`` that mimics Let's Encrypt's directory
+structure, for development and tests where the real ACME flow can't run. The
+certificate covers ``SERVER_HOSTNAME`` and the IPs of ``IPV4_NETWORK``.
 
 Updating
 --------

@@ -1,6 +1,12 @@
 TaraCert
 ========
 
+.. image:: https://github.com/taradix/taracert/actions/workflows/test.yml/badge.svg
+   :target: https://github.com/taradix/taracert/actions/workflows/test.yml
+   :alt: Test
+
+TLS certificate management.
+
 Provides a parameterized Let's Encrypt renewal loop, a self-signed
 bootstrap for dev, and a SIGHUP-based reload mechanism for dependent
 services.
@@ -38,6 +44,18 @@ Set the project's ``.env``:
 ``COMPOSE_PROJECT_NAME`` is set automatically by docker compose (defaults to the
 project directory name); it's used by ``docker-reload.py`` to find sibling
 containers.
+
+First certificate
+-----------------
+
+The certbot loop only renews, so issue the first certificate by hand,
+before the first deploy, while nothing else listens on port 80:
+
+.. code-block:: sh
+
+   docker compose run --rm -p 80:80 certbot certbot certonly --standalone \
+       --non-interactive --agree-tos --deploy-hook /deploy-hook.sh \
+       -d <SERVER_HOSTNAME>
 
 Renewal
 -------

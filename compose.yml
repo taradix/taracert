@@ -3,15 +3,11 @@ services:
   certbot:
     image: certbot/certbot:v5.11.0
     volumes:
-      - /var/run/docker.sock:/var/run/docker.sock:ro
       - ./deploy-hook.sh:/deploy-hook.sh:ro
-      - ./docker-reload.py:/docker-reload.py:ro
       - ./generate-cert.sh:/generate-cert.sh:ro
       - certbot-certs:/etc/letsencrypt
     environment:
-      - COMPOSE_PROJECT_NAME=${COMPOSE_PROJECT_NAME}
       - SERVER_HOSTNAME=${SERVER_HOSTNAME}
-      - RELOAD_SERVICES=${RELOAD_SERVICES:-}
       - SELF_SIGNED=${CERT_SELF_SIGNED:-0}
       - SAN_IPS=${IPV4_NETWORK:-172.22.1}.0/24
     networks:
@@ -35,8 +31,6 @@ services:
       interval: 10s
       timeout: 5s
       retries: 15
-    security_opt:
-      - label=disable
 
 volumes:
   certbot-certs:

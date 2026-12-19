@@ -39,11 +39,10 @@ Set the project's ``.env``:
 .. code-block::
 
    SERVER_HOSTNAME=chat.taram.ca
-   RELOAD_SERVICES=nginx
 
 ``COMPOSE_PROJECT_NAME`` is set automatically by docker compose (defaults to the
-project directory name); it's used by ``docker-reload.py`` to find sibling
-containers.
+project directory name); it's used only for certbot's network alias,
+``<COMPOSE_PROJECT_NAME>-certbot``.
 
 First certificate
 -----------------
@@ -106,11 +105,7 @@ Environment contract
    * - ``COMPOSE_PROJECT_NAME``
      - yes
      - set by compose
-     - Container naming prefix used to locate services to reload
-   * - ``RELOAD_SERVICES``
-     - no
-     - ``""``
-     - Space-separated compose service names to send SIGHUP after renewal. Empty = no reload
+     - Prefix of certbot's network alias, ``<COMPOSE_PROJECT_NAME>-certbot``
    * - ``CERT_SELF_SIGNED``
      - no
      - ``0``
@@ -119,19 +114,36 @@ Environment contract
 What the deploy hook does
 -------------------------
 
-On every successful renewal, ``deploy-hook.sh``:
+On every successful renewal, ``deploy-hook.sh`` copies
+``live/${SERVER_HOSTNAME}/privkey.pem`` and ``fullchain.pem`` into
+``live/privkey.pem`` and ``live/fullchain.pem``, so consumers can reference
+hostname-agnostic paths.
 
-1. Copies ``live/${SERVER_HOSTNAME}/privkey.pem`` and ``fullchain.pem`` into ``live/privkey.pem`` and ``live/fullchain.pem`` so consumers can reference hostname-agnostic paths.
-2. SIGHUPs each service in ``RELOAD_SERVICES`` via the docker socket.
+Reloading consumers
+-------------------
 
-docker-reload.py
-----------------
+Certbot doesn't signal other containers, so it needs no Docker socket. Each
+consumer watches ``live/fullchain.pem`` on the shared volume and reloads
+itself when it changes. For nginx, a script in
+``/docker-entrypoint.d/``, which the stock entrypoint runs before nginx
+starts, can poll it in the background:
 
-Sends ``POST /containers/<COMPOSE_PROJECT_NAME>-<service>-1/kill?signal=HUP`` over
-the docker unix socket. Exit code 0 if all succeed, 1 otherwise.
+.. code-block:: sh
 
-The certbot container must have ``/var/run/docker.sock`` mounted read-only. This
-is wired up in the shared ``compose.yml``.
+   #!/bin/sh
+   cert=/etc/letsencrypt/live/fullchain.pem
+
+   watch_cert() {
+       last=$(md5sum "$cert" 2>/dev/null)
+       while sleep 300; do
+           now=$(md5sum "$cert" 2>/dev/null)
+           [ "$now" = "$last" ] && continue
+           last=$now
+           nginx -s reload
+       done
+   }
+
+   watch_cert &
 
 Self-signed bootstrap
 ---------------------

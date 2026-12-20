@@ -124,26 +124,24 @@ Reloading consumers
 
 Certbot doesn't signal other containers, so it needs no Docker socket. Each
 consumer watches ``live/fullchain.pem`` on the shared volume and reloads
-itself when it changes. For nginx, a script in
+itself when it changes. For nginx, mount ``reload-on-cert-change.sh`` in
 ``/docker-entrypoint.d/``, which the stock entrypoint runs before nginx
-starts, can poll it in the background:
+starts:
 
-.. code-block:: sh
+.. code-block:: yaml
 
-   #!/bin/sh
-   cert=/etc/letsencrypt/live/fullchain.pem
+   services:
+     nginx:
+       volumes:
+         - certbot-certs:/etc/letsencrypt:ro
+         - ./taracert/reload-on-cert-change.sh:/docker-entrypoint.d/50-reload-on-cert-change.sh:ro
+       environment:
+         - CERT_RELOAD_INTERVAL=${CERT_RELOAD_INTERVAL:-300}
+         - CERT_RELOAD_FILE=${CERT_RELOAD_FILE:-/etc/letsencrypt/live/fullchain.pem}
 
-   watch_cert() {
-       last=$(md5sum "$cert" 2>/dev/null)
-       while sleep 300; do
-           now=$(md5sum "$cert" 2>/dev/null)
-           [ "$now" = "$last" ] && continue
-           last=$now
-           nginx -s reload
-       done
-   }
-
-   watch_cert &
+It checks the certificate every ``CERT_RELOAD_INTERVAL`` seconds, ``300`` by
+default, and runs ``nginx -s reload`` when ``CERT_RELOAD_FILE``, by default
+``/etc/letsencrypt/live/fullchain.pem``, changes.
 
 Self-signed bootstrap
 ---------------------

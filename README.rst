@@ -134,7 +134,7 @@ starts:
      nginx:
        volumes:
          - certbot-certs:/etc/letsencrypt:ro
-         - ./taracert/reload-on-cert-change.sh:/docker-entrypoint.d/50-reload-on-cert-change.sh:ro
+         - ./taracert/nginx/reload-on-cert-change.sh:/docker-entrypoint.d/50-reload-on-cert-change.sh:ro
        environment:
          - CERT_RELOAD_INTERVAL=${CERT_RELOAD_INTERVAL:-300}
          - CERT_RELOAD_FILE=${CERT_RELOAD_FILE:-/etc/letsencrypt/live/fullchain.pem}
@@ -142,6 +142,50 @@ starts:
 It checks the certificate every ``CERT_RELOAD_INTERVAL`` seconds, ``300`` by
 default, and runs ``nginx -s reload`` when ``CERT_RELOAD_FILE``, by default
 ``/etc/letsencrypt/live/fullchain.pem``, changes.
+
+Behind taramux
+--------------
+
+taramux passes TLS through with the PROXY protocol. To take the client's
+address only from it, mount ``trusted-proxies.sh`` in ``/docker-entrypoint.d/``:
+
+.. code-block:: yaml
+
+   services:
+     nginx:
+       volumes:
+         - ./taracert/nginx/trusted-proxies.sh:/docker-entrypoint.d/40-trusted-proxies.sh:ro
+       environment:
+         - NGINX_TRUSTED_PROXIES=${NGINX_TRUSTED_PROXIES:-}
+
+It writes a ``set_real_ip_from`` for each address or network in
+``NGINX_TRUSTED_PROXIES``, separated by spaces or commas, to
+``/etc/nginx/trusted_proxies.conf``. Empty trusts no proxy:
+
+.. code-block:: nginx
+
+   include /etc/nginx/trusted_proxies.conf;
+   real_ip_header proxy_protocol;
+
+Security headers
+----------------
+
+``security_headers.inc`` sets the headers every HTTPS server sends,
+including HSTS with preload. The project adds the ones that depend on its
+pages, ``X-Frame-Options`` and ``Content-Security-Policy``, in its own include:
+
+.. code-block:: yaml
+
+   services:
+     nginx:
+       volumes:
+         - ./taracert/nginx/security_headers.inc:/etc/nginx/taracert/security_headers.inc:ro
+
+.. code-block:: nginx
+
+   include /etc/nginx/taracert/security_headers.inc;
+   add_header X-Frame-Options "SAMEORIGIN" always;
+   add_header Content-Security-Policy "frame-ancestors 'self'" always;
 
 Self-signed bootstrap
 ---------------------

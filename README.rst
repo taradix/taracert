@@ -134,7 +134,7 @@ starts:
      nginx:
        volumes:
          - certbot-certs:/etc/letsencrypt:ro
-         - ./taracert/reload-on-cert-change.sh:/docker-entrypoint.d/50-reload-on-cert-change.sh:ro
+         - ./taracert/nginx/reload-on-cert-change.sh:/docker-entrypoint.d/50-reload-on-cert-change.sh:ro
        environment:
          - CERT_RELOAD_INTERVAL=${CERT_RELOAD_INTERVAL:-300}
          - CERT_RELOAD_FILE=${CERT_RELOAD_FILE:-/etc/letsencrypt/live/fullchain.pem}
@@ -154,7 +154,7 @@ address only from it, mount ``trusted-proxies.sh`` in ``/docker-entrypoint.d/``:
    services:
      nginx:
        volumes:
-         - ./taracert/trusted-proxies.sh:/docker-entrypoint.d/40-trusted-proxies.sh:ro
+         - ./taracert/nginx/trusted-proxies.sh:/docker-entrypoint.d/40-trusted-proxies.sh:ro
        environment:
          - NGINX_TRUSTED_PROXIES=${NGINX_TRUSTED_PROXIES:-}
 
@@ -179,7 +179,7 @@ pages, ``X-Frame-Options`` and ``Content-Security-Policy``, in its own include:
    services:
      nginx:
        volumes:
-         - ./taracert/security_headers.inc:/etc/nginx/taracert/security_headers.inc:ro
+         - ./taracert/nginx/security_headers.inc:/etc/nginx/taracert/security_headers.inc:ro
 
 .. code-block:: nginx
 

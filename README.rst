@@ -204,3 +204,9 @@ each consuming project:
 .. code-block:: sh
 
    git submodule update --remote taracert
+
+
+Contributing
+------------
+
+See `how to contribute <https://github.com/taradix/.github/blob/main/docs/CONTRIBUTING.md>`_.

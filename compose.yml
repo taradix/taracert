@@ -26,7 +26,7 @@ services:
     entrypoint: ""
     restart: always
     healthcheck:
-      test: [ "CMD", "test", "-e", "/etc/letsencrypt/live/${SERVER_HOSTNAME}/fullchain.pem" ]
+      test: [ "CMD", "test", "-e", "/etc/letsencrypt/live/fullchain.pem" ]
       start_period: 10s
       interval: 10s
       timeout: 5s

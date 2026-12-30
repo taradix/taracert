@@ -48,13 +48,30 @@ First certificate
 -----------------
 
 The certbot loop only renews, so issue the first certificate by hand,
-before the first deploy, while nothing else listens on port 80:
+before the project's first deploy. Certbot is healthy once the deploy hook
+has written ``live/fullchain.pem``, so issue it with the hook.
+
+On a new host, while nothing listens on port 80 yet:
 
 .. code-block:: sh
 
    docker compose run --rm -p 80:80 certbot certbot certonly --standalone \
        --non-interactive --agree-tos --deploy-hook /deploy-hook.sh \
        -d <SERVER_HOSTNAME>
+
+On a host where taramux already holds port 80, let it forward the challenge
+to certbot's alias instead:
+
+1. Create the project's network: ``docker compose up --no-start``.
+2. Deploy taramux with the name in its ``$acme_upstream`` map and the
+   project's network in its host file.
+3. Issue the certificate on the alias, without publishing port 80:
+
+   .. code-block:: sh
+
+      docker compose run --rm --use-aliases certbot certbot certonly \
+          --standalone --non-interactive --agree-tos \
+          --deploy-hook /deploy-hook.sh -d <SERVER_HOSTNAME>
 
 Renewal
 -------
